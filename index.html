@@ -8,7 +8,7 @@
   *{box-sizing:border-box;}
   body{margin:0;background:#252525;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:"Microsoft YaHei",sans-serif;color:#222;}
   #game{width:600px;background:#f4efe3;border:4px solid #2f2f2f;border-radius:18px;padding:14px;box-shadow:0 0 24px #000;}
-  #status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;}
+  #status{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px;}
   .stat{font-size:12px;}
   .bar{height:10px;background:#ddd;border-radius:6px;overflow:hidden;margin-top:3px;border:1px solid #bbb;}
   .bar i{display:block;height:100%;background:#f2b705;transition:width .3s;}
@@ -67,6 +67,14 @@
 
   #bug{position:absolute;left:50%;bottom:72px;width:100px;height:132px;transform:translateX(-50%);transition:left .1s,bottom .1s;z-index:4;}
   #bug svg{width:100%;height:100%;overflow:visible;}
+  #bug.eating{animation:chomp .35s infinite;}
+  @keyframes chomp{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(4px);}}
+
+  /* 清洁刷子 */
+  #brush{position:absolute;left:50%;bottom:150px;width:44px;height:18px;background:#795548;border:2px solid #3e2723;border-radius:4px;opacity:0;pointer-events:none;z-index:6;transform:translateX(-50%);}
+  #brush::after{content:"";position:absolute;left:4px;right:4px;bottom:-10px;height:10px;background:#ffeb3b;border-radius:0 0 4px 4px;}
+  #brush.cleaning{opacity:1;animation:brushMove .45s infinite alternate;}
+  @keyframes brushMove{from{transform:translateX(-80%);}to{transform:translateX(80%);}}
 
   #dust{position:absolute;inset:0;pointer-events:none;z-index:5;}
   .dust-dot{position:absolute;width:7px;height:7px;background:#7d7163;border-radius:2px;opacity:.85;transform:rotate(20deg);}
@@ -92,6 +100,7 @@
     <div class="stat">清洁<div class="bar"><i id="bClean"></i></div></div>
     <div class="stat">心情<div class="bar"><i id="bMood"></i></div></div>
     <div class="stat">电量<div class="bar"><i id="bPower"></i></div></div>
+    <div class="stat">睡眠<div class="bar"><i id="bSleep"></i></div></div>
   </div>
 
   <div id="room">
@@ -110,6 +119,7 @@
     <div id="bed"></div>
     <div id="rug"></div>
     <div id="bowl"></div>
+    <div id="brush"></div>
     <div id="dust"></div>
 
     <div id="bug">
@@ -165,16 +175,16 @@
 
 <script>
 const skins = [
-  {name:'经典黄', shell:'#f2c200', dark:'#e0a800', stroke:'#f2c200'},
-  {name:'蓝甲', shell:'#64b5f6', dark:'#1e88e5', stroke:'#64b5f6'},
-  {name:'绿甲', shell:'#81c784', dark:'#43a047', stroke:'#81c784'},
-  {name:'紫甲', shell:'#ba68c8', dark:'#8e24aa', stroke:'#ba68c8'},
-  {name:'橙甲', shell:'#ffb74d', dark:'#fb8c00', stroke:'#ffb74d'},
-  {name:'黑白', shell:'#e0e0e0', dark:'#757575', stroke:'#e0e0e0'}
+  {name:'经典黄', shell:'#f2c200'},
+  {name:'蓝甲', shell:'#64b5f6'},
+  {name:'绿甲', shell:'#81c784'},
+  {name:'紫甲', shell:'#ba68c8'},
+  {name:'橙甲', shell:'#ffb74d'},
+  {name:'黑白', shell:'#e0e0e0'}
 ];
 
 let state = JSON.parse(localStorage.getItem('bugState')) || {
-  food:80, clean:80, mood:80, power:80, study:0, sleeping:false, x:50, y:0, dust:0, skin:0, night:false
+  food:90, clean:90, mood:90, power:95, study:0, sleeping:false, x:50, y:0, dust:0, skin:0, night:false, steps:0, sleepProgress:0
 };
 if(typeof state.x!=='number') state.x=50;
 if(typeof state.y!=='number') state.y=0;
@@ -182,6 +192,8 @@ if(typeof state.dust!=='number') state.dust=0;
 if(typeof state.study!=='number') state.study=0;
 if(typeof state.skin!=='number') state.skin=0;
 if(typeof state.night!=='boolean') state.night=false;
+if(typeof state.steps!=='number') state.steps=0;
+if(typeof state.sleepProgress!=='number') state.sleepProgress=0;
 
 const bug=document.getElementById('bug');
 const room=document.getElementById('room');
@@ -191,6 +203,9 @@ const mouth=document.querySelector('.mouth-shape');
 const eyes=document.querySelectorAll('.eye-shape');
 const shellEls=document.querySelectorAll('.shell-color');
 const strokeEls=document.querySelectorAll('.shell-stroke');
+const brush=document.getElementById('brush');
+
+let eating=false, cleaning=false;
 
 function save(){localStorage.setItem('bugState',JSON.stringify(state));}
 function msg(t){logEl.textContent=t;}
@@ -205,7 +220,7 @@ function getZone(){
 function applySkin(){
   const s=skins[state.skin % skins.length];
   shellEls.forEach(e=>e.setAttribute('fill',s.shell));
-  strokeEls.forEach(e=>e.setAttribute('stroke',s.stroke));
+  strokeEls.forEach(e=>e.setAttribute('stroke',s.shell));
 }
 
 function renderDust(){
@@ -268,10 +283,12 @@ function render(){
   document.getElementById('bClean').style.width=state.clean+'%';
   document.getElementById('bMood').style.width=state.mood+'%';
   document.getElementById('bPower').style.width=state.power+'%';
+  document.getElementById('bSleep').style.width=state.sleepProgress+'%';
 
   bug.style.left=state.x+'%';
   bug.style.bottom=(72+state.y)+'px';
   bug.classList.toggle('sleeping',state.sleeping);
+  bug.classList.toggle('eating',eating);
   room.classList.toggle('night',state.night);
   applySkin();
   renderFace();
@@ -280,31 +297,61 @@ function render(){
 
 function move(dx,dy){
   if(state.sleeping){msg('它在睡觉。');return;}
+  if(eating || cleaning){return;}
   state.x=Math.max(18,Math.min(82,state.x+dx*4));
-  state.y=Math.max(-20,Math.min(42,state.y+dy*4));
-  if(Math.random()<0.5) state.power=Math.max(0,state.power-1);
+  state.y=Math.max(-20,Math.min(42,state.y+dy*6));
+  state.steps=(state.steps||0)+1;
+  if(state.steps>=8){
+    state.steps=0;
+    state.power=Math.max(0,state.power-1);
+  }
   save();render();
 }
 
 function feed(){
   if(getZone()!=='bowl'){msg('要去数据盘旁边。');return;}
   if(state.sleeping){msg('它在睡觉。');return;}
-  state.food=Math.min(100,state.food+22);
-  state.dust+=4;
-  state.clean=Math.max(0,state.clean-4);
-  spawnBits();
-  msg('甲虫吞下0和1。');
-  save();render();
+  if(eating) return;
+  eating=true;
+  msg('甲虫在吃0和1...');
+  render();
+  let n=0;
+  const t=setInterval(()=>{
+    spawnBits();
+    n++;
+    if(n>=4){
+      clearInterval(t);
+      eating=false;
+      state.food=Math.min(100,state.food+22);
+      state.dust+=4;
+      state.clean=Math.max(0,state.clean-4);
+      msg('甲虫吃饱了。');
+      save();render();
+    }
+  },250);
 }
 
 function clean(){
   if(state.sleeping){msg('它在睡觉。');return;}
-  state.clean=Math.min(100,state.clean+30);
-  state.dust=0;
-  state.mood=Math.min(100,state.mood+6);
-  spawnBits();
-  msg('灰尘清理完了。');
-  save();render();
+  if(cleaning) return;
+  cleaning=true;
+  brush.classList.add('cleaning');
+  msg('正在刷灰尘...');
+  let n=0;
+  const t=setInterval(()=>{
+    n++;
+    if(n>=6){
+      clearInterval(t);
+      brush.classList.remove('cleaning');
+      cleaning=false;
+      state.clean=Math.min(100,state.clean+30);
+      state.dust=0;
+      state.mood=Math.min(100,state.mood+6);
+      spawnBits();
+      msg('灰尘清理完了。');
+      save();render();
+    }
+  },250);
 }
 
 function study(){
@@ -320,10 +367,11 @@ function study(){
 }
 
 function sleep(){
-  if(!state.sleeping && getZone()!=='bed'){msg('要去充电座。');return;}
-  state.sleeping=!state.sleeping;
-  if(state.sleeping){state.power=Math.min(100,state.power+15);msg('进入休眠。');}
-  else msg('醒了。');
+  if(state.sleeping){msg('已在睡眠。');return;}
+  if(getZone()!=='bed'){msg('要去充电座。');return;}
+  state.sleeping=true;
+  state.sleepProgress=0;
+  msg('进入休眠，睡眠中...');
   save();render();
 }
 
@@ -337,10 +385,10 @@ function pet(){
 
 function play(){
   if(state.sleeping){msg('它在睡觉。');return;}
-  if(state.power<8){msg('电量太低。');return;}
+  if(state.power<5){msg('电量太低。');return;}
   state.mood=Math.min(100,state.mood+12);
-  state.power=Math.max(0,state.power-8);
-  state.food=Math.max(0,state.food-4);
+  state.power=Math.max(0,state.power-3);
+  state.food=Math.max(0,state.food-2);
   spawnBits();
   msg('陪它玩耍，心情+12。');
   save();render();
@@ -372,14 +420,21 @@ document.addEventListener('keydown',e=>{
 
 setInterval(()=>{
   if(state.sleeping){
-    state.power=Math.min(100,state.power+5);
-    state.food=Math.max(0,state.food-1);
+    state.sleepProgress=Math.min(100,state.sleepProgress+7);
+    state.power=Math.min(100,state.power+6);
+    state.food=Math.max(0,state.food-0.5);
+    if(state.sleepProgress>=100){
+      state.sleeping=false;
+      state.sleepProgress=0;
+      state.mood=Math.min(100,state.mood+8);
+      msg('睡醒了，精神不错。');
+    }
   }else{
-    state.food=Math.max(0,state.food-1);
-    state.clean=Math.max(0,state.clean-0.5);
-    state.mood=Math.max(0,state.mood-0.5);
-    state.power=Math.max(0,state.power-0.5);
-    state.dust=Math.min(100,state.dust+0.5);
+    state.food=Math.max(0,state.food-0.5);
+    state.clean=Math.max(0,state.clean-0.3);
+    state.mood=Math.max(0,state.mood-0.3);
+    state.power=Math.max(0,state.power-0.2);
+    state.dust=Math.min(100,state.dust+0.3);
   }
   save();render();
 },5000);
