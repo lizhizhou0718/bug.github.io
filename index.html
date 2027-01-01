@@ -77,6 +77,7 @@
   #log{margin-top:8px;font-size:13px;min-height:20px;color:#333;}
   .sleeping .eye-shape{height:3px!important;border-radius:0!important;transform:translateY(4px);}
   .sleeping .mouth-shape{display:none;}
+
   #minigame{display:none;position:absolute;inset:0;background:#1b1b1b;z-index:20;border-radius:14px;overflow:hidden;}
   #mgTop{position:absolute;top:10px;left:14px;color:#fff;font-weight:bold;font-size:14px;z-index:6;}
   #mgCount{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;color:#fff;font-size:64px;font-weight:bold;z-index:7;text-shadow:0 2px 8px #000;}
@@ -88,6 +89,8 @@
   #mgPot{position:absolute;bottom:48px;left:8px;width:64px;height:14px;background:#c0392b;border:3px solid #fff;border-radius:0 0 12px 12px;}
   #mgKeys{position:absolute;bottom:14px;right:14px;display:flex;gap:8px;z-index:6;}
   #mgKeys button{width:46px;height:46px;border-radius:50%;background:#fff3c4;}
+  #mgMenu{position:absolute;inset:0;background:rgba(0,0,0,.78);z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;color:#fff;}
+  #mgMenu button{padding:8px 14px;}
 </style>
 </head>
 <body>
@@ -147,6 +150,23 @@
     </div>
 
     <div id="minigame">
+      <div id="mgMenu">
+        <div style="font-weight:bold;">难度</div>
+        <div>
+          <button onclick="setMgLevel('easy')">简单</button>
+          <button onclick="setMgLevel('normal')">普通</button>
+          <button onclick="setMgLevel('hard')">困难</button>
+        </div>
+        <div style="font-weight:bold;">时间</div>
+        <div>
+          <button onclick="setMgTime(15)">15秒</button>
+          <button onclick="setMgTime(30)">30秒</button>
+          <button onclick="setMgTime(45)">45秒</button>
+          <button onclick="setMgTime(60)">60秒</button>
+        </div>
+        <div id="mgPick">难度：普通　时间：30秒</div>
+        <button onclick="startMg()" style="padding:10px 24px;margin-top:8px;">开始</button>
+      </div>
       <div id="mgTop">积分 0　漏球 0　时间 30</div>
       <div id="mgCount"></div>
       <div id="mgBall"></div>
@@ -173,7 +193,7 @@
       <button onclick="study()">学习</button>
       <button onclick="sleep()">睡觉</button>
       <button onclick="pet()">摸摸</button>
-      <button onclick="play()">玩球</button>
+      <button onclick="openMgMenu()">玩球</button>
       <button onclick="changeSkin()">换肤</button>
       <button onclick="toggleNight()">昼夜</button>
       <button onclick="resetGame()">重置</button>
@@ -192,6 +212,14 @@ const skins = [
   {name:'橙甲', shell:'#ffb74d'},
   {name:'黑白', shell:'#e0e0e0'}
 ];
+
+const mgLevels = {
+  easy:{speed:3, missMax:5, label:'简单'},
+  normal:{speed:5, missMax:3, label:'普通'},
+  hard:{speed:7, missMax:2, label:'困难'}
+};
+let mgLevel = mgLevels.normal;
+let mgTime = 30;
 
 let state = JSON.parse(localStorage.getItem('bugState')) || {
   food:90, clean:90, mood:90, power:95, study:0, sleeping:false, x:50, y:0, dust:0, skin:0, night:false, steps:0, sleepProgress:0
@@ -421,14 +449,44 @@ function resetGame(){
   location.reload();
 }
 
-function play(){
+function openMgMenu(){
   if(state.sleeping){msg('它在睡觉。');return;}
   if(state.power<5){msg('电量太低。');return;}
-  if(mg.active) return;
-  mg.active=true; mg.score=0; mg.miss=0; mg.time=30; mg.ballY=0; mg.ballX=20+Math.random()*60;
   document.getElementById('minigame').style.display='block';
+  document.getElementById('mgMenu').style.display='flex';
   document.getElementById('mgBall').style.display='none';
-  document.getElementById('mgTop').textContent='积分 0　漏球 0　时间 30';
+  document.getElementById('mgCount').textContent='';
+  updateMgPick();
+}
+
+function setMgLevel(l){
+  mgLevel=mgLevels[l]||mgLevels.normal;
+  updateMgPick();
+}
+
+function setMgTime(t){
+  mgTime=t;
+  updateMgPick();
+}
+
+function updateMgPick(){
+  document.getElementById('mgPick').textContent=`难度：${mgLevel.label}　时间：${mgTime}秒`;
+}
+
+function startMg(){
+  document.getElementById('mgMenu').style.display='none';
+  play();
+}
+
+function play(){
+  if(mg.active) return;
+  mg.active=true;
+  mg.score=0;
+  mg.miss=0;
+  mg.time=mgTime;
+  mg.ballY=0;
+  mg.ballX=20+Math.random()*60;
+  document.getElementById('mgTop').textContent=`积分 0　漏球 0　时间 ${mg.time}`;
   document.getElementById('mgCatcher').style.left='50%';
 
   let c=3;
@@ -456,11 +514,11 @@ function startBall(){
   mg.timer=setInterval(()=>{
     mg.time--;
     document.getElementById('mgTop').textContent=`积分 ${mg.score}　漏球 ${mg.miss}　时间 ${mg.time}`;
-    if(mg.time<=0 || mg.miss>=3) endMinigame();
+    if(mg.time<=0 || mg.miss>=mgLevel.missMax) endMinigame();
   },1000);
 
   mg.spawn=setInterval(()=>{
-    mg.ballY+=mg.speed;
+    mg.ballY+=mgLevel.speed;
     ball.style.top=(40+mg.ballY)+'px';
 
     const catchLeft=parseFloat(document.getElementById('mgCatcher').style.left)||50;
@@ -491,7 +549,7 @@ function endMinigame(){
   const add=5+mg.score*2;
   state.mood=Math.min(100,state.mood+add);
   state.power=Math.max(0,state.power-3);
-  msg(`玩球结束，接住 ${mg.score} 个，心情 +${add}`);
+  msg(`玩球结束（${mgLevel.label}），接住 ${mg.score} 个，心情 +${add}`);
   save();render();
 }
 
