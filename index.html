@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;}
   body{margin:0;background:#252525;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:"Microsoft YaHei",sans-serif;color:#222;}
-  #game{width:620px;background:#f4efe3;border:4px solid #2f2f2f;border-radius:18px;padding:14px;box-shadow:0 0 24px #000;}
+  #game{width:620px;background:#f4efe3;border:4px solid #2f2f2f;border-radius:18px;padding:14px;box-shadow:0 0 24px #000;position:relative;}
   #status{display:flex;gap:8px;margin-bottom:8px;}
   .stat{flex:1;font-size:12px;}
   .bar{height:10px;background:#ddd;border-radius:6px;overflow:hidden;margin-top:3px;border:1px solid #bbb;}
@@ -42,15 +42,15 @@
   #clock::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:2px;background:#333;transform-origin:left center;transform:rotate(45deg);}
   #note{position:absolute;top:74px;left:46%;width:34px;height:26px;background:#fff59d;border:2px solid #bda84b;transform:rotate(-6deg);}
 
-  #pc{position:absolute;top:150px;left:18px;width:54px;height:80px;background:#455a64;border:3px solid #263238;border-radius:4px;}
+  #pc{position:absolute;top:160px;left:18px;width:54px;height:80px;background:#455a64;border:3px solid #263238;border-radius:4px;}
   #pc::before{content:"";position:absolute;top:8px;left:8px;width:34px;height:10px;background:#90a4ae;border-radius:2px;}
   #pc::after{content:"";position:absolute;bottom:8px;left:8px;width:34px;height:22px;background:#37474f;border:2px solid #90a4ae;border-radius:2px;}
 
-  #desk{position:absolute;left:50%;top:168px;width:140px;height:52px;background:#8b5a2b;border:3px solid #5c3a1a;border-radius:6px;transform:translateX(-50%);}
+  #desk{position:absolute;left:50%;top:170px;width:140px;height:52px;background:#8b5a2b;border:3px solid #5c3a1a;border-radius:6px;transform:translateX(-50%);}
   #desk::before{content:"";position:absolute;left:8px;right:8px;top:7px;height:6px;background:#a9713d;border-radius:3px;}
   #desk::after{content:"学习桌";position:absolute;top:-20px;left:44px;font-size:12px;color:#333;}
 
-  #lamp{position:absolute;left:50%;top:134px;width:6px;height:30px;background:#444;transform:translateX(-50%);z-index:3;}
+  #lamp{position:absolute;left:50%;top:138px;width:6px;height:30px;background:#444;transform:translateX(-50%);z-index:3;}
   #lamp::before{content:"";position:absolute;top:-14px;left:-13px;width:32px;height:18px;background:#f2c200;border-radius:50% 50% 0 0;border:2px solid #333;}
   #lamp::after{content:"";position:absolute;bottom:-4px;left:-12px;width:30px;height:6px;background:#333;border-radius:3px;}
 
@@ -62,12 +62,11 @@
   #bowl::before{content:"0 1";position:absolute;top:-18px;left:22px;font-size:12px;color:#1b5e20;font-weight:bold;}
   #bowl::after{content:"数据盘";position:absolute;top:-34px;left:18px;font-size:12px;color:#333;}
 
-  /* 玩具球 */
-  #toy{position:absolute;right:52px;bottom:150px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#ff7043 70%);border:3px solid #333;z-index:3;}
-  #toy::after{content:"玩具";position:absolute;top:-20px;left:2px;font-size:12px;color:#333;white-space:nowrap;}
+  #toy{position:absolute;right:56px;bottom:146px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#ff7043 70%);border:3px solid #333;z-index:3;}
+  #toy::after{content:"玩具";position:absolute;top:-20px;left:0;font-size:12px;color:#333;white-space:nowrap;}
 
   #rug{position:absolute;left:50%;bottom:56px;width:200px;height:40px;transform:translateX(-50%);background:#d9b8d9;border-radius:50%;opacity:.55;z-index:1;}
-  #mat{position:absolute;left:50%;top:150px;width:170px;height:60px;transform:translateX(-50%);background:#b2dfdb;border-radius:14px;opacity:.55;z-index:1;}
+  #mat{position:absolute;left:50%;top:152px;width:170px;height:60px;transform:translateX(-50%);background:#b2dfdb;border-radius:14px;opacity:.55;z-index:1;}
 
   #bug{position:absolute;left:50%;bottom:72px;width:100px;height:132px;transform:translateX(-50%);transition:left .1s,bottom .1s;z-index:4;}
   #bug svg{width:100%;height:100%;overflow:visible;}
@@ -94,6 +93,19 @@
 
   .sleeping .eye-shape{height:3px!important;border-radius:0!important;transform:translateY(4px);}
   .sleeping .mouth-shape{display:none;}
+
+  /* 小游戏 */
+  #minigame{display:none;position:absolute;inset:0;background:#1b1b1b;z-index:20;border-radius:14px;overflow:hidden;}
+  #mgTop{position:absolute;top:10px;left:14px;color:#fff;font-weight:bold;font-size:14px;z-index:6;}
+  #mgCount{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;color:#fff;font-size:64px;font-weight:bold;z-index:7;text-shadow:0 2px 8px #000;}
+  #mgBall{position:absolute;width:28px;height:28px;border-radius:50%;background:#ff7043;border:3px solid #fff;display:none;z-index:5;}
+  #mgCatcher{position:absolute;bottom:18px;left:50%;width:80px;height:100px;transform:translateX(-50%);z-index:4;}
+  #mgRobot{position:absolute;bottom:0;left:14px;width:52px;height:62px;background:#f2c200;border:3px solid #fff;border-radius:10px;}
+  #mgRobot::before{content:"";position:absolute;top:10px;left:10px;width:8px;height:8px;background:#5cd6ff;border-radius:50%;box-shadow:22px 0 0 #5cd6ff;}
+  #mgRobot::after{content:"";position:absolute;bottom:10px;left:18px;width:16px;height:4px;background:#333;border-radius:2px;}
+  #mgPot{position:absolute;bottom:48px;left:8px;width:64px;height:14px;background:#c0392b;border:3px solid #fff;border-radius:0 0 12px 12px;}
+  #mgKeys{position:absolute;bottom:14px;right:14px;display:flex;gap:8px;z-index:6;}
+  #mgKeys button{width:46px;height:46px;border-radius:50%;background:#fff3c4;}
 </style>
 </head>
 <body>
@@ -153,6 +165,20 @@
         <path class="mouth-shape" d="M54 68 Q60 74 66 68" stroke="#5cd6ff" stroke-width="4" fill="none" stroke-linecap="round"/>
       </svg>
     </div>
+
+    <div id="minigame">
+      <div id="mgTop">积分 0　漏球 0　时间 30</div>
+      <div id="mgCount"></div>
+      <div id="mgBall"></div>
+      <div id="mgCatcher">
+        <div id="mgRobot"></div>
+        <div id="mgPot"></div>
+      </div>
+      <div id="mgKeys">
+        <button onclick="mgMove(-1)">←</button>
+        <button onclick="mgMove(1)">→</button>
+      </div>
+    </div>
   </div>
 
   <div id="controls">
@@ -208,8 +234,9 @@ const eyes=document.querySelectorAll('.eye-shape');
 const shellEls=document.querySelectorAll('.shell-color');
 const strokeEls=document.querySelectorAll('.shell-stroke');
 const brush=document.getElementById('brush');
+const bowl=document.getElementById('bowl');
 
-let eating=false, cleaning=false, playing=false;
+let eating=false, cleaning=false;
 
 function save(){localStorage.setItem('bugState',JSON.stringify(state));}
 function msg(t){logEl.textContent=t;}
@@ -239,14 +266,18 @@ function renderDust(){
   }
 }
 
-function spawnBits(){
-  for(let i=0;i<5;i++){
+function spawnBowlBits(){
+  const rect=bowl.getBoundingClientRect();
+  const roomRect=room.getBoundingClientRect();
+  const bx=(rect.left-roomRect.left+rect.width/2)/roomRect.width*100;
+  const by=(roomRect.bottom-rect.top)/roomRect.height*100;
+  for(let i=0;i<3;i++){
     const b=document.createElement('div');
     b.className='bit';
     b.textContent=Math.random()>.5?'1':'0';
-    b.style.left=(42+Math.random()*16)+'%';
-    b.style.bottom=(110+Math.random()*20)+'px';
-    b.style.animationDelay=(Math.random()*.3)+'s';
+    b.style.left=(bx-5+Math.random()*10)+'%';
+    b.style.bottom=(by+Math.random()*10)+'%';
+    b.style.animationDelay=(Math.random()*.15)+'s';
     dustLayer.appendChild(b);
     setTimeout(()=>b.remove(),1000);
   }
@@ -302,7 +333,7 @@ function render(){
 
 function move(dx,dy){
   if(state.sleeping){msg('它在睡觉。');return;}
-  if(eating || cleaning || playing){return;}
+  if(eating || cleaning || mg.active){return;}
   state.x=Math.max(18,Math.min(82,state.x+dx*4));
   state.y=Math.max(-20,Math.min(42,state.y+dy*6));
   state.steps=(state.steps||0)+1;
@@ -322,7 +353,7 @@ function feed(){
   render();
   let n=0;
   const t=setInterval(()=>{
-    spawnBits();
+    spawnBowlBits();
     n++;
     if(n>=4){
       clearInterval(t);
@@ -352,7 +383,6 @@ function clean(){
       state.clean=Math.min(100,state.clean+30);
       state.dust=0;
       state.mood=Math.min(100,state.mood+6);
-      spawnBits();
       msg('灰尘清理完了。');
       save();render();
     }
@@ -366,7 +396,6 @@ function study(){
   state.mood=Math.max(0,state.mood-8);
   state.power=Math.max(0,state.power-10);
   state.study+=5;
-  spawnBits();
   msg('学习中，学习度 '+state.study);
   save();render();
 }
@@ -394,29 +423,6 @@ function pet(){
   save();render();
 }
 
-function play(){
-  if(state.sleeping){msg('它在睡觉。');return;}
-  if(playing) return;
-  if(state.power<5){msg('电量太低。');return;}
-  playing=true;
-  msg('甲虫追着玩具球跑...');
-  spawnBits();
-  let n=0;
-  const t=setInterval(()=>{
-    n++;
-    spawnBits();
-    if(n>=4){
-      clearInterval(t);
-      playing=false;
-      state.mood=Math.min(100,state.mood+12);
-      state.power=Math.max(0,state.power-3);
-      state.food=Math.max(0,state.food-2);
-      msg('玩球结束，心情+12。');
-      save();render();
-    }
-  },300);
-}
-
 function changeSkin(){
   state.skin=(state.skin+1)%skins.length;
   msg('换肤：'+skins[state.skin].name);
@@ -434,7 +440,96 @@ function resetGame(){
   location.reload();
 }
 
+/* 小游戏 */
+let mg={active:false,score:0,miss:0,time:30,ballY:0,ballX:50,speed:5,timer:null,spawn:null,count:null};
+
+function play(){
+  if(state.sleeping){msg('它在睡觉。');return;}
+  if(state.power<5){msg('电量太低。');return;}
+  if(mg.active) return;
+  mg.active=true; mg.score=0; mg.miss=0; mg.time=30; mg.ballY=0; mg.ballX=20+Math.random()*60;
+  document.getElementById('minigame').style.display='block';
+  document.getElementById('mgBall').style.display='none';
+  document.getElementById('mgTop').textContent='积分 0　漏球 0　时间 30';
+  document.getElementById('mgCatcher').style.left='50%';
+
+  let c=3;
+  const countEl=document.getElementById('mgCount');
+  countEl.textContent=c;
+  mg.count=setInterval(()=>{
+    c--;
+    if(c>0) countEl.textContent=c;
+    else{
+      countEl.textContent='GO!';
+      clearInterval(mg.count);
+      setTimeout(()=>{ countEl.textContent=''; startBall(); },500);
+    }
+  },700);
+}
+
+function startBall(){
+  const ball=document.getElementById('mgBall');
+  ball.style.display='block';
+  mg.ballY=0;
+  mg.ballX=15+Math.random()*70;
+  ball.style.left=mg.ballX+'%';
+  ball.style.top='40px';
+
+  mg.timer=setInterval(()=>{
+    mg.time--;
+    document.getElementById('mgTop').textContent=`积分 ${mg.score}　漏球 ${mg.miss}　时间 ${mg.time}`;
+    if(mg.time<=0 || mg.miss>=3) endMinigame();
+  },1000);
+
+  mg.spawn=setInterval(()=>{
+    mg.ballY+=mg.speed;
+    ball.style.top=(40+mg.ballY)+'px';
+
+    const catchLeft=parseFloat(document.getElementById('mgCatcher').style.left)||50;
+    const ballLeft=parseFloat(ball.style.left);
+    if(mg.ballY>280){
+      if(Math.abs(ballLeft-catchLeft)<10){
+        mg.score++;
+        mg.ballY=0;
+        mg.ballX=15+Math.random()*70;
+        ball.style.left=mg.ballX+'%';
+      }else if(mg.ballY>330){
+        mg.miss++;
+        mg.ballY=0;
+        mg.ballX=15+Math.random()*70;
+        ball.style.left=mg.ballX+'%';
+      }
+    }
+  },30);
+}
+
+function endMinigame(){
+  mg.active=false;
+  clearInterval(mg.timer);
+  clearInterval(mg.spawn);
+  clearInterval(mg.count);
+  document.getElementById('minigame').style.display='none';
+  const add=5+mg.score*2;
+  state.mood=Math.min(100,state.mood+add);
+  state.power=Math.max(0,state.power-3);
+  msg(`玩球结束，接住 ${mg.score} 个，心情 +${add}`);
+  save();render();
+}
+
+function mgMove(dir){
+  if(!mg.active) return;
+  const catcher=document.getElementById('mgCatcher');
+  let left=parseFloat(catcher.style.left)||50;
+  left=Math.max(10,Math.min(90,left+dir*4));
+  catcher.style.left=left+'%';
+}
+
 document.addEventListener('keydown',e=>{
+  if(mg.active){
+    if(e.key==='ArrowLeft') mgMove(-1);
+    if(e.key==='ArrowRight') mgMove(1);
+    return;
+  }
   if(e.key==='ArrowUp')move(0,-1);
   if(e.key==='ArrowDown')move(0,1);
   if(e.key==='ArrowLeft')move(-1,0);
@@ -460,9 +555,4 @@ setInterval(()=>{
     state.dust=Math.min(100,state.dust+0.3);
   }
   save();render();
-},5000);
-
-render();
-</script>
-</body>
-</html>
+},500
