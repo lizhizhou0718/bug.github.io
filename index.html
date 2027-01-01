@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BUG!</title>
+<title>机械甲虫养成</title>
 <style>
   *{box-sizing:border-box;}
   body{margin:0;background:#252525;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:"Microsoft YaHei",sans-serif;color:#222;}
@@ -14,7 +14,6 @@
   .bar i{display:block;height:100%;background:#f2b705;transition:width .3s;}
   #room{position:relative;height:360px;background:linear-gradient(#b9def7 0%,#e7f4ff 55%,#d7b98a 55%,#c49a6c 100%);border:3px solid #333;border-radius:14px;overflow:hidden;}
 
-  /* 窗户+窗帘 */
   #window{position:absolute;top:18px;left:18px;width:88px;height:76px;background:#9ed1ff;border:4px solid #7a5c3e;}
   #window::before,#window::after{content:"";position:absolute;background:#7a5c3e;}
   #window::before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%);}
@@ -22,46 +21,39 @@
   #curtain{position:absolute;top:18px;left:112px;width:22px;height:136px;background:#c97b9b;border-radius:0 0 8px 8px;}
   #curtain::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 4px,#b06584 4px 6px);}
 
-  /* 书架 */
   #shelf{position:absolute;top:16px;right:18px;width:108px;height:108px;background:#8b5a2b;border:3px solid #5c3a1a;border-radius:4px;}
   #shelf::before{content:"";position:absolute;left:7px;right:7px;top:34px;height:4px;background:#5c3a1a;}
   #shelf::after{content:"";position:absolute;left:7px;right:7px;top:72px;height:4px;background:#5c3a1a;}
-  #shelf span{position:absolute;bottom:4px;left:8px;width:8px;height:26px;background:#4caf50;border-radius:2px;}
+  #shelf span{position:absolute;bottom:4px;width:8px;height:26px;border-radius:2px;}
+  #shelf span:nth-child(1){left:8px;background:#4caf50;}
   #shelf span:nth-child(2){left:20px;height:20px;background:#e53935;}
   #shelf span:nth-child(3){left:32px;height:24px;background:#1e88e5;}
   #shelf span:nth-child(4){left:44px;height:18px;background:#fdd835;}
   #shelf span:nth-child(5){left:56px;height:24px;background:#8e24aa;}
   #shelf span:nth-child(6){left:68px;height:20px;background:#fb8c00;}
 
-  /* 台灯 */
-  #lamp{position:absolute;top:126px;right:140px;width:8px;height:34px;background:#444;}
-  #lamp::before{content:"";position:absolute;top:-14px;left:-14px;width:36px;height:20px;background:#f2c200;border-radius:50% 50% 0 0;border:2px solid #333;}
-  #lamp::after{content:"";position:absolute;top:0;left:-18px;width:44px;height:8px;background:#333;border-radius:4px;}
-
-  /* 学习桌 */
   #desk{position:absolute;right:26px;bottom:90px;width:146px;height:58px;background:#8b5a2b;border:3px solid #5c3a1a;border-radius:6px;}
   #desk::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:6px;background:#a9713d;border-radius:3px;}
   #desk::after{content:"学习桌";position:absolute;top:-20px;left:44px;font-size:12px;color:#333;}
 
-  /* 充电座 */
+  #lamp{position:absolute;right:142px;bottom:150px;width:6px;height:30px;background:#444;z-index:3;}
+  #lamp::before{content:"";position:absolute;top:-14px;left:-13px;width:32px;height:18px;background:#f2c200;border-radius:50% 50% 0 0;border:2px solid #333;}
+  #lamp::after{content:"";position:absolute;bottom:-4px;left:-12px;width:30px;height:6px;background:#333;border-radius:3px;}
+
   #bed{position:absolute;left:24px;bottom:90px;width:124px;height:52px;background:#6fa8dc;border:3px solid #3d6f9e;border-radius:10px;}
   #bed::before{content:"";position:absolute;left:10px;top:8px;width:44px;height:26px;background:#9fc5e8;border-radius:6px;}
   #bed::after{content:"充电座";position:absolute;top:-20px;left:32px;font-size:12px;color:#333;}
 
-  /* 数据盘 */
   #bowl{position:absolute;left:50%;bottom:88px;width:84px;height:28px;background:#c0392b;border:3px solid #7b241c;border-radius:0 0 32px 32px;transform:translateX(-50%);z-index:2;}
   #bowl::before{content:"0 1";position:absolute;top:-18px;left:22px;font-size:12px;color:#1b5e20;font-weight:bold;}
   #bowl::after{content:"数据盘";position:absolute;top:-34px;left:18px;font-size:12px;color:#333;}
 
-  /* 地毯 */
   #rug{position:absolute;left:50%;bottom:80px;width:200px;height:40px;transform:translateX(-50%);background:#d9b8d9;border-radius:50%;opacity:.55;z-index:1;}
 
-  /* 甲虫 */
-  #bug{position:absolute;left:50%;bottom:96px;width:100px;height:132px;transform:translateX(-50%);transition:left .1s,bottom .1s;z-index:3;}
+  #bug{position:absolute;left:50%;bottom:96px;width:100px;height:132px;transform:translateX(-50%);transition:left .1s,bottom .1s;z-index:4;}
   #bug svg{width:100%;height:100%;overflow:visible;}
 
-  /* 灰尘/0-1粒子 */
-  #dust{position:absolute;inset:0;pointer-events:none;z-index:4;}
+  #dust{position:absolute;inset:0;pointer-events:none;z-index:5;}
   .dust-dot{position:absolute;width:7px;height:7px;background:#7d7163;border-radius:2px;opacity:.85;transform:rotate(20deg);}
   .bit{position:absolute;font-size:13px;font-weight:bold;color:#1b5e20;opacity:.9;animation:rise .9s ease-out forwards;}
   @keyframes rise{from{transform:translateY(0);opacity:.9;}to{transform:translateY(-30px);opacity:0;}}
@@ -75,8 +67,6 @@
 
   .sleeping .eye-shape{height:3px!important;border-radius:0!important;transform:translateY(4px);}
   .sleeping .mouth-shape{display:none;}
-  .dirty .eye-shape{fill:#6a8a9a;}
-  .low .eye-shape{fill:#ff6b6b;}
 </style>
 </head>
 <body>
@@ -94,9 +84,9 @@
     <div id="shelf">
       <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
-    <div id="lamp"></div>
     <div id="bed"></div>
     <div id="desk"></div>
+    <div id="lamp"></div>
     <div id="rug"></div>
     <div id="bowl"></div>
     <div id="dust"></div>
@@ -141,6 +131,7 @@
       <button onclick="clean()">清洁</button>
       <button onclick="study()">陪学</button>
       <button onclick="sleep()">睡觉</button>
+      <button onclick="resetGame()">重置</button>
     </div>
   </div>
 
@@ -149,7 +140,7 @@
 
 <script>
 let state = JSON.parse(localStorage.getItem('bugState')) || {
-  food:70, clean:70, mood:70, power:70, study:0, sleeping:false, x:50, y:0, dust:0
+  food:80, clean:80, mood:80, power:80, study:0, sleeping:false, x:50, y:0, dust:0
 };
 if(typeof state.x!=='number') state.x=50;
 if(typeof state.y!=='number') state.y=0;
@@ -159,15 +150,16 @@ if(typeof state.study!=='number') state.study=0;
 const bug=document.getElementById('bug');
 const dustLayer=document.getElementById('dust');
 const logEl=document.getElementById('log');
+const mouth=document.querySelector('.mouth-shape');
+const eyes=document.querySelectorAll('.eye-shape');
 
 function save(){localStorage.setItem('bugState',JSON.stringify(state));}
 function msg(t){logEl.textContent=t;}
 
 function getZone(){
-  if(state.x < 32 && state.y < 12) return 'bed';
-  if(state.x > 68 && state.y < 12) return 'desk';
-  if(state.x > 36 && state.x < 64 && state.y > 12) return 'bowl';
-  return 'center';
+  if(state.x < 34) return 'bed';
+  if(state.x > 66) return 'desk';
+  return 'bowl';
 }
 
 function renderDust(){
@@ -195,6 +187,25 @@ function spawnBits(){
   }
 }
 
+function renderFace(){
+  const sad = state.food<25 || state.mood<30 || state.power<20 || state.clean<25;
+  if(state.sleeping){
+    mouth.style.display='none';
+    eyes.forEach(e=>e.setAttribute('fill','#5cd6ff'));
+  }else{
+    mouth.style.display='';
+    if(sad){
+      mouth.setAttribute('d','M54 70 Q60 62 66 70');
+      mouth.setAttribute('stroke','#8ab4c9');
+      eyes.forEach(e=>e.setAttribute('fill','#5cd6ff'));
+    }else{
+      mouth.setAttribute('d','M54 68 Q60 74 66 68');
+      mouth.setAttribute('stroke','#5cd6ff');
+      eyes.forEach(e=>e.setAttribute('fill','#5cd6ff'));
+    }
+  }
+}
+
 function render(){
   document.getElementById('bFood').style.width=state.food+'%';
   document.getElementById('bClean').style.width=state.clean+'%';
@@ -204,8 +215,7 @@ function render(){
   bug.style.left=state.x+'%';
   bug.style.bottom=(96+state.y)+'px';
   bug.classList.toggle('sleeping',state.sleeping);
-  bug.classList.toggle('low',state.mood<30||state.food<25);
-  bug.classList.toggle('dirty',state.clean<35);
+  renderFace();
   renderDust();
 }
 
@@ -256,6 +266,11 @@ function sleep(){
   if(state.sleeping){state.power=Math.min(100,state.power+15);msg('进入休眠。');}
   else msg('醒了。');
   save();render();
+}
+
+function resetGame(){
+  localStorage.removeItem('bugState');
+  location.reload();
 }
 
 document.addEventListener('keydown',e=>{
