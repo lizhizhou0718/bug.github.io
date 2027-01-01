@@ -94,7 +94,6 @@
   .sleeping .eye-shape{height:3px!important;border-radius:0!important;transform:translateY(4px);}
   .sleeping .mouth-shape{display:none;}
 
-  /* 小游戏 */
   #minigame{display:none;position:absolute;inset:0;background:#1b1b1b;z-index:20;border-radius:14px;overflow:hidden;}
   #mgTop{position:absolute;top:10px;left:14px;color:#fff;font-weight:bold;font-size:14px;z-index:6;}
   #mgCount{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;color:#fff;font-size:64px;font-weight:bold;z-index:7;text-shadow:0 2px 8px #000;}
@@ -237,6 +236,7 @@ const brush=document.getElementById('brush');
 const bowl=document.getElementById('bowl');
 
 let eating=false, cleaning=false;
+let mg={active:false,score:0,miss:0,time:30,ballY:0,ballX:50,speed:5,timer:null,spawn:null,count:null};
 
 function save(){localStorage.setItem('bugState',JSON.stringify(state));}
 function msg(t){logEl.textContent=t;}
@@ -440,9 +440,6 @@ function resetGame(){
   location.reload();
 }
 
-/* 小游戏 */
-let mg={active:false,score:0,miss:0,time:30,ballY:0,ballX:50,speed:5,timer:null,spawn:null,count:null};
-
 function play(){
   if(state.sleeping){msg('它在睡觉。');return;}
   if(state.power<5){msg('电量太低。');return;}
@@ -509,6 +506,7 @@ function endMinigame(){
   clearInterval(mg.spawn);
   clearInterval(mg.count);
   document.getElementById('minigame').style.display='none';
+  document.getElementById('mgBall').style.display='none';
   const add=5+mg.score*2;
   state.mood=Math.min(100,state.mood+add);
   state.power=Math.max(0,state.power-3);
@@ -555,4 +553,9 @@ setInterval(()=>{
     state.dust=Math.min(100,state.dust+0.3);
   }
   save();render();
-},500
+},5000);
+
+render();
+</script>
+</body>
+</html>
