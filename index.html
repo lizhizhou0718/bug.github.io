@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>机械甲虫养成</title>
+<style>
+  body{margin:0;background:#2b2b2b;display:flex;justify-content:center;align-items:center;height:100vh;font-family:"Microsoft YaHei",sans-serif;}
+  #game{width:480px;background:#f3efe6;border:4px solid #333;border-radius:16px;padding:16px;box-shadow:0 0 20px #000;}
+  #status{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;}
+  .bar{width:90px;height:10px;background:#ddd;border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px;}
+  .bar i{display:block;height:100%;background:#f2b705;}
+  #room{position:relative;height:240px;background:linear-gradient(#bfe3ff,#e8f6ff 60%,#d7b98a 60%,#c49a6c);border:2px solid #333;border-radius:10px;overflow:hidden;}
+  #window{position:absolute;top:20px;left:20px;width:70px;height:60px;background:#9ed1ff;border:3px solid #7a5c3e;}
+  #desk{position:absolute;right:30px;bottom:60px;width:110px;height:50px;background:#8b5a2b;border-radius:4px;}
+  #desk::after{content:"学习桌";position:absolute;top:-20px;left:20px;font-size:12px;color:#333;}
+  #bed{position:absolute;left:30px;bottom:60px;width:100px;height:40px;background:#6fa8dc;border-radius:6px;}
+  #bed::after{content:"充电座";position:absolute;top:-20px;left:20px;font-size:12px;color:#333;}
+  #bug{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);width:110px;height:130px;transition:all .3s;}
+  .shell{position:absolute;left:15px;bottom:0;width:80px;height:80px;background:#f2c200;border-radius:14px;border:3px solid #333;}
+  .screen{position:absolute;left:23px;bottom:38px;width:64px;height:36px;background:#222;border-radius:8px;border:3px solid #333;display:flex;justify-content:center;align-items:center;gap:6px;}
+  .eye{width:6px;height:12px;background:#5cd6ff;border-radius:3px;}
+  .mouth{width:10px;height:5px;background:#5cd6ff;border-radius:0 0 6px 6px;}
+  .antenna{position:absolute;width:4px;height:22px;background:#f2c200;top:-20px;border-radius:2px;}
+  .antenna::after{content:"";position:absolute;top:-8px;left:-4px;width:12px;height:12px;background:#f2c200;border-radius:50%;border:2px solid #333;}
+  .a1{left:28px;} .a2{right:28px;}
+  .arm{position:absolute;width:30px;height:4px;background:#f2c200;top:50px;border-radius:2px;border:2px solid #333;}
+  .arm.l{left:-28px;transform:rotate(-20deg);} .arm.r{right:-28px;transform:rotate(20deg);}
+  .leg{position:absolute;width:8px;height:22px;background:#999;bottom:-20px;border-radius:2px;}
+  .leg.l{left:28px;} .leg.r{right:28px;}
+  #buttons{display:flex;gap:8px;margin-top:12px;}
+  button{flex:1;padding:8px;border:2px solid #333;border-radius:8px;background:#fff3c4;cursor:pointer;font-weight:bold;}
+  button:active{transform:scale(.96);}
+  #log{margin-top:10px;font-size:13px;min-height:20px;color:#333;}
+  .low .eye{background:#ff5c5c;}
+  .sleeping .eye{height:3px;border-radius:0;}
+  .sleeping .mouth{display:none;}
+  .study{animation:shake .4s infinite;}
+  @keyframes shake{0%{transform:translateX(-50%) rotate(-2deg);}50%{transform:translateX(-50%) rotate(2deg);}100%{transform:translateX(-50%) rotate(-2deg);}}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="status">
+    <span>饱食<i class="bar"><i id="bFood"></i></i></span>
+    <span>清洁<i class="bar"><i id="bClean"></i></i></span>
+    <span>心情<i class="bar"><i id="bMood"></i></i></span>
+    <span>电量<i class="bar"><i id="bPower"></i></i></span>
+  </div>
+
+  <div id="room">
+    <div id="window"></div>
+    <div id="bed"></div>
+    <div id="desk"></div>
+    <div id="bug">
+      <div class="antenna a1"></div>
+      <div class="antenna a2"></div>
+      <div class="arm l"></div>
+      <div class="arm r"></div>
+      <div class="leg l"></div>
+      <div class="leg r"></div>
+      <div class="shell"></div>
+      <div class="screen">
+        <div class="eye"></div>
+        <div class="eye"></div>
+        <div class="mouth"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="buttons">
+    <button onclick="feed()">喂0/1</button>
+    <button onclick="clean()">清洁</button>
+    <button onclick="study()">陪学</button>
+    <button onclick="sleep()">睡觉</button>
+  </div>
+
+  <div id="log">甲虫正在看你。</div>
+</div>
+
+<script>
+let state = JSON.parse(localStorage.getItem('bugState')) || {
+  food: 70, clean: 70, mood: 70, power: 70, study: 0, sleeping: false
+};
+
+function save(){ localStorage.setItem('bugState', JSON.stringify(state)); }
+
+function render(){
+  document.getElementById('bFood').style.width = state.food + '%';
+  document.getElementById('bClean').style.width = state.clean + '%';
+  document.getElementById('bMood').style.width = state.mood + '%';
+  document.getElementById('bPower').style.width = state.power + '%';
+
+  const bug = document.getElementById('bug');
+  bug.classList.toggle('low', state.mood < 30 || state.food < 25);
+  bug.classList.toggle('sleeping', state.sleeping);
+  bug.classList.toggle('study', !state.sleeping && window.isStudying);
+}
+
+function msg(t){ document.getElementById('log').textContent = t; }
+
+function feed(){
+  state.food = Math.min(100, state.food + 20);
+  state.clean = Math.max(0, state.clean - 5);
+  msg('甲虫吞下0和1，屏幕闪了一下。');
+  save(); render();
+}
+
+function clean(){
+  state.clean = Math.min(100, state.clean + 25);
+  state.mood = Math.min(100, state.mood + 5);
+  msg('扫掉缓存灰尘，甲虫舒服地抖了抖触角。');
+  save(); render();
+}
+
+function study(){
+  if(state.sleeping){ msg('它在睡，别吵。'); return; }
+  if(state.power < 15){ msg('电量太低，学不动了。'); return; }
+  state.mood = Math.max(0, state.mood - 10);
+  state.power = Math.max(0, state.power - 10);
+  state.study += 5;
+  window.isStudying = true;
+  msg('甲虫盯着书，屏幕滚动0和1……学习度 +5');
+  setTimeout(()=>{ window.isStudying = false; render(); }, 1500);
+  save(); render();
+}
+
+function sleep(){
+  state.sleeping = !state.sleeping;
+  if(state.sleeping){
+    state.power = Math.min(100, state.power + 15);
+    msg('甲虫进入休眠，蓝眼收成一条线。');
+  }else{
+    msg('甲虫醒了，黑屏重新亮起蓝眼。');
+  }
+  save(); render();
+}
+
+// 状态随时间掉
+setInterval(()=>{
+  if(state.sleeping){
+    state.power = Math.min(100, state.power + 5);
+    state.food = Math.max(0, state.food - 1);
+  }else{
+    state.food = Math.max(0, state.food - 2);
+    state.clean = Math.max(0, state.clean - 1);
+    state.mood = Math.max(0, state.mood - 1);
+    state.power = Math.max(0, state.power - 1);
+  }
+  if(state.food < 20) msg('甲虫饿了，屏幕蓝眼变红。');
+  else if(state.clean < 20) msg('甲虫嫌自己脏，触角耷拉。');
+  else if(state.mood < 20) msg('甲虫心情低，开始乱弹0和1。');
+  save(); render();
+}, 5000);
+
+render();
+</script>
+</body>
+</html>
